@@ -15,8 +15,12 @@ double vmnorm(int n, double *v, double *w)
 	double          vm;
 
 	vm = 0.;
-	for (i = 1; i <= n; i++)
-		vm = fmax(vm, fabs(v[i]) * w[i]);
+	for (i = 1; i <= n; i++) {
+		double weighted = fabs(v[i]) * w[i];
+		if (!isfinite(weighted))
+			return INFINITY;
+		vm = fmax(vm, weighted);
+	}
 	return vm;
 
 }
