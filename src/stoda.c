@@ -183,7 +183,17 @@ int stoda(struct lsoda_context_t * ctx, double *y, int jstart)
 			if (corflag == 0)
 				break;
 			if (corflag == 1) {
-				rh = fmax(0.25, hmin / fabs(_C(h)));
+				rh = 0.25;
+				/* On the last retry of automatic startup, use the observed
+				   Adams correction growth to target a contractive step. */
+				if (jstart == 0 && ctx->opt->h0 == 0. && _C(meth) == 1 &&
+				    _C(ncf) == MXNCF - 1 && m >= 2 && delp > 0. &&
+				    del > delp && isfinite(del)) {
+					double shrink = sm1[1] * (delp / del);
+					if (shrink > 0. && told + _C(h) * shrink != told)
+						rh = fmin(rh, shrink);
+				}
+				rh = fmax(rh, hmin / fabs(_C(h)));
 				scaleh(ctx, rh);
 				continue;
 			}
