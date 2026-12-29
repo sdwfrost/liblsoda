@@ -128,6 +128,9 @@ int stoda(struct lsoda_context_t * ctx, double *y, int jstart)
 	   If _C(h) or _C(meth) is being changed, _C(ialth) is reset to (_C(nq) + 1) = _C(nq) + 1
 	   to prevent further changes in _C(h) for that many steps.
 	*/
+	/* A return to the caller can discard the pending method-switch flag. */
+	if (jstart != 0 && _C(meth) != _C(mused))
+		jstart = -1;
 	if (jstart == -1) {
 		_C(ipup) = _C(miter);
 		if (_C(ialth) == 1)

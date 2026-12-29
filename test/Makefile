@@ -11,5 +11,11 @@ test.o: test.c
 test: test.o
 	$(CC) $(LDFLAGS)  -o $@ $^ $(LDFLAGS-add)
 
+.PHONY: check-switch
+check-switch: switch_regression.c
+	$(CC) $(CPPFLAGS) -I../src $(CFLAGS) -o switch_regression $< $(LDFLAGS) $(LDFLAGS-add)
+	./switch_regression
+	$(RM) switch_regression
+
 clean:
 	rm -f test.o test
