@@ -124,6 +124,17 @@ int correction(struct lsoda_context_t * ctx, double *y, double pnorm, double *de
 		(*m)++;
 		if (*m == MAXCOR || (*m >= 2 && *del > 2. * *delp)) {
 			if (_C(miter) == 0 || _C(jcur) == 1) {
+				if (_C(meth) == 1 && _C(nst) == 0 && rate > 0.) {
+/*
+   First step only: the functional iteration diverged at the observed rate.
+   Record the Lipschitz estimate rate / |h * el[1]|, as is done on
+   convergence, so that the retry is limited by the Adams stability bound
+   in scaleh instead of only quartering h (which can run out of the
+   MXNCF retries on a problem that is stiff at t = 0).
+*/
+					_C(pdest) = fmax(_C(pdest), rate / fabs(_C(h) * _C(el)[1]));
+					_C(pdlast) = _C(pdest);
+				}
 				return corfailure(ctx, told);
 			}
 			_C(ipup) = _C(miter);

@@ -43,5 +43,7 @@ struct lsoda_common_t {
 	int      illin, nhnil, nslast,
 					jcur, meth, mused, nq, nst,
 					ncf, nfe, nje, nqu, miter;
+	/* pending stoda restart flag; persists between lsoda() returns */
+	int      jstart;
 };
 #define _C(x) (ctx->common->x)
